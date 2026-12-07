@@ -16,8 +16,12 @@ TARGET = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.tx
 def gate(text):
     if not text.strip():
         raise SystemExit("gate: blank entry refused")
+    if text != text.strip():
+        raise SystemExit("gate: leading/trailing whitespace refused")
     if len(text) > LIMIT:
         raise SystemExit("gate: over the char limit: %d > %d" % (len(text), LIMIT))
+    if "\r" in text:
+        raise SystemExit("gate: carriage return refused")
     pass  # multi-line recipe allowed
     return text
 
@@ -25,8 +29,10 @@ def gate(text):
 def emit():
     out_dir = os.path.dirname(TARGET)
     os.makedirs(out_dir, exist_ok=True)
-    with open(TARGET, "w", encoding="utf-8") as fh:
+    tmp = TARGET + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(gate(ENTRY))
+    os.replace(tmp, TARGET)
 
 
 def confirm():
